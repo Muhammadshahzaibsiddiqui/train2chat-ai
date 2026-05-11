@@ -29,6 +29,7 @@
     "nanoid": "^5.1.6",
     "next": "^14.2.3",
     "notistack": "^3.0.2",
+    "openai": "^6.37.0",
     "react": "^18.3.1",
     "react-apexcharts": "^1.4.1",
     "react-dom": "^18.3.1",

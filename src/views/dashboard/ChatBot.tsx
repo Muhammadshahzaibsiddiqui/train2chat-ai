@@ -9,12 +9,22 @@ import { nanoid } from "nanoid";
 import { ChatServices } from "@/services/chat";
 import { ChatMessage } from "@/components/chat-message";
 
+type Agent = { id: string; label: string; model: string }
+
+const AGENTS: Agent[] = [
+  { id: "groq",   label: "Groq",    model: "Llama 3.1" },
+  { id: "openai", label: "ChatGPT", model: "GPT-4o mini" },
+  { id: "claude", label: "Claude",  model: "Sonnet 4.6" },
+  { id: "ollama", label: "Ollama",  model: "Local" },
+]
+
 export default function ChatBot() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const [isLoading, setIsLoading] = useState(false);
   const [input, setInput] = useState("");
   const [allMessages, setAllMessages] = useState<any[]>([]);
+  const [selectedAgent, setSelectedAgent] = useState<Agent>(AGENTS[0]);
 
   useEffect(() => {
     if (allMessages.length > 0) {
@@ -29,6 +39,13 @@ export default function ChatBot() {
   }, []);
 
   const handleClearChat = () => setAllMessages([]);
+
+  const handleAgentChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    const agent = AGENTS.find(a => a.id === e.target.value) ?? AGENTS[0];
+
+    setSelectedAgent(agent);
+    setAllMessages([]);
+  };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -51,7 +68,7 @@ export default function ChatBot() {
 
     setAllMessages((prev) => [...prev, optimisticUserMessage]);
 
-    const data = await ChatServices.chat(optimisticUserMessage) as any;
+    const data = await ChatServices.chat(optimisticUserMessage, selectedAgent.id) as any;
 
     setAllMessages((prev) =>
       prev.map((msg) =>
@@ -89,7 +106,22 @@ export default function ChatBot() {
         <div className="t2c-chat-header-left">
           <div className="t2c-status-dot" />
           <h1 className="t2c-chat-title">AI Assistant</h1>
-          <span className="t2c-chat-model-badge">Online</span>
+
+          {/* Agent selector */}
+          <div className="t2c-agent-wrapper">
+            <select
+              className="t2c-agent-select"
+              value={selectedAgent.id}
+              onChange={handleAgentChange}
+              aria-label="Select AI agent"
+            >
+              {AGENTS.map((a) => (
+                <option key={a.id} value={a.id}>
+                  {a.label} — {a.model}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {allMessages.length > 0 && (
@@ -120,7 +152,7 @@ export default function ChatBot() {
             </div>
             <p className="t2c-empty-title">How can I help you today?</p>
             <p className="t2c-empty-subtitle">
-              I&apos;m trained on your knowledge base and ready to answer questions.
+              Using <strong>{selectedAgent.label}</strong> ({selectedAgent.model}) — trained on your knowledge base.
             </p>
             <div className="t2c-empty-suggestions">
               {["What can you help me with?", "Summarize your knowledge", "Get started"].map((s) => (
@@ -153,7 +185,7 @@ export default function ChatBot() {
         <form onSubmit={handleSubmit} className="t2c-input-form">
           <TextareaAutosize
             className="t2c-textarea"
-            placeholder="Message AI Assistant..."
+            placeholder={`Message ${selectedAgent.label}...`}
             value={input}
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}

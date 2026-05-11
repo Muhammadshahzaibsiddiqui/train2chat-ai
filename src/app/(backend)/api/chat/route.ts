@@ -1,25 +1,30 @@
 import { NextResponse } from "next/server";
 
+import { askClaude } from "@/agents/claude";
 import { askGroq } from "@/agents/groq";
-import { searchVectorStore, loadVectorStore } from "@/libs/vectorStore";
+import { askOllama } from "@/agents/ollama";
+import { askOpenAI } from "@/agents/openai";
 import { embed } from "@/libs/embeddings";
+import { loadVectorStore, searchVectorStore } from "@/libs/vectorStore";
 
 const SYSTEM_PROMPT = `
-You are an AI assistant named Shahzaib.
-Answer strictly from the provided context below.
-If information is not available in the context, say "I don't have that information."
+You are an AI assistant name Shahzaib.
+Answer strictly from the provided data.
+If information is not available, say "I don't have that information."
 Be professional and concise.
-
-When answering questions about total years of experience or duration at a company:
-- Read all employment date ranges in the context (e.g. "Aug 2024 – Present", "Nov 2023 – Jul 2024")
-- Calculate durations mathematically from those dates; today's date is ${new Date().toLocaleDateString("en-US", { month: "long", year: "numeric" })}
-- Sum up the individual durations to give the total
-- Do not guess or make up numbers not derivable from the dates
 `;
 
-export async function POST(req: Request) {
+type AgentFn = (prompt: string) => Promise<string | null | undefined>;
 
-  const { message } = await req.json();
+const AGENTS: Record<string, AgentFn> = {
+  groq:   askGroq,
+  openai: askOpenAI,
+  claude: askClaude,
+  ollama: askOllama,
+};
+
+export async function POST(req: Request) {
+  const { message, agent = "groq" } = await req.json();
 
   const vectorStore = loadVectorStore();
 
@@ -27,16 +32,17 @@ export async function POST(req: Request) {
   const context = searchVectorStore(vectorStore, queryEmbedding, message, 5);
 
   const prompt = `
-        ${SYSTEM_PROMPT}
+    ${SYSTEM_PROMPT}
 
-        Context:
-        ${context}
+    Context:
+    ${context}
 
-        Question:
-        ${message}
-    `;
+    Question:
+    ${message}
+  `;
 
-  const answer = await askGroq(prompt);
+  const askAgent: AgentFn = AGENTS[agent] ?? askGroq;
+  const answer = await askAgent(prompt);
 
   return NextResponse.json({ answer });
 }

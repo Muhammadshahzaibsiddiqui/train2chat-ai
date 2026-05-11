@@ -550,6 +550,47 @@ code {
   margin-top: 7px;
 }
 
+/* Agent selector */
+.t2c-agent-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.t2c-agent-select option {
+  background-color: #182032;
+  color: var(--t2c-text-primary);
+}
+
+.t2c-agent-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-color: var(--t2c-card-bg);
+  border: 1px solid var(--t2c-card-border);
+  border-radius: 8px;
+  padding: 5px 28px 5px 10px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--t2c-text-primary);
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%2364748B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 8px center;
+  min-width: 110px;
+}
+
+.t2c-agent-select:hover {
+  border-color: rgba(13, 148, 136, 0.4);
+}
+
+.t2c-agent-select:focus {
+  outline: none;
+  border-color: rgba(13, 148, 136, 0.55);
+  box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.08);
+}
+
 /* ================================================================
    TRAIN BOT PAGE
    ================================================================ */
