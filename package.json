@@ -14,6 +14,7 @@
     "postinstall": "npm run build:icons"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^0.95.1",
     "@emotion/cache": "^11.11.0",
     "@emotion/react": "^11.11.4",
     "@emotion/styled": "^11.11.5",
@@ -21,6 +22,7 @@
     "@mui/lab": "5.0.0-alpha.170",
     "@mui/material": "^5.15.19",
     "@mui/material-nextjs": "^5.15.11",
+    "@xenova/transformers": "^2.17.2",
     "classnames": "^2.5.1",
     "groq-sdk": "^0.37.0",
     "mammoth": "^1.11.0",

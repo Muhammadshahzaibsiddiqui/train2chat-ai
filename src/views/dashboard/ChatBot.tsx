@@ -3,46 +3,22 @@
 import type { KeyboardEvent } from "react";
 import { useRef, useEffect, useState } from "react";
 
-import Typography from '@mui/material/Typography'
-
 import TextareaAutosize from "react-textarea-autosize";
 import { nanoid } from "nanoid";
-import Button from '@mui/material/Button';
-
-// Hook Imports
-import { useSettings } from '@core/hooks/useSettings'
 
 import { ChatServices } from "@/services/chat";
 import { ChatMessage } from "@/components/chat-message";
 
-import DeleteSvgIcon from '@core/svg/Delete'
-
 export default function ChatBot() {
-
-  // Hooks
-  const { settings } = useSettings()
-
   const messagesEndRef = useRef<HTMLDivElement>(null);
-  const chatContainerRef = useRef<HTMLDivElement>(null);
 
   const [isLoading, setIsLoading] = useState(false);
   const [input, setInput] = useState("");
   const [allMessages, setAllMessages] = useState<any[]>([]);
 
-  const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
   useEffect(() => {
-    if (chatContainerRef.current) {
-      const height = Math.min(window.innerHeight * 0.6, Math.max(100, allMessages.length * 100));
-
-      chatContainerRef.current.style.height = `${height}px`;
-    }
-
-    // Only scroll on subsequent message changes
     if (allMessages.length > 0) {
-      scrollToBottom();
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }
   }, [allMessages]);
 
@@ -52,9 +28,7 @@ export default function ChatBot() {
     if (textarea) textarea.focus();
   }, []);
 
-  const handleClearChat = async () => {
-    setAllMessages([]);
-  }
+  const handleClearChat = () => setAllMessages([]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -63,27 +37,31 @@ export default function ChatBot() {
     if (!currentInput) return;
 
     setIsLoading(true);
-    const messageToSend = currentInput;
-
     setInput("");
 
     const optimisticUserMessage = {
       id: nanoid(),
       role: "user",
-      text: messageToSend,
-      message: messageToSend,
-      content: messageToSend, // Ensure content field exists for display component
+      text: currentInput,
+      message: currentInput,
+      content: currentInput,
       createdAt: Date.now(),
-      complete: false, // Mark as temporary/optimistic
+      complete: false,
     };
 
     setAllMessages((prev) => [...prev, optimisticUserMessage]);
 
-    const data = await ChatServices.chat(optimisticUserMessage) as Response;
+    const data = await ChatServices.chat(optimisticUserMessage) as any;
 
-    setAllMessages((prev) => prev.map((msg) => msg.id === optimisticUserMessage.id ? { ...msg, answer: data.answer, complete: true } : msg));
+    setAllMessages((prev) =>
+      prev.map((msg) =>
+        msg.id === optimisticUserMessage.id
+          ? { ...msg, answer: data.answer, complete: true }
+          : msg
+      )
+    );
     setIsLoading(false);
-  }
+  };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     setInput(e.target.value);
@@ -92,57 +70,112 @@ export default function ChatBot() {
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-
-      if (input.trim()) {
-        handleSubmit(e as any);
-      }
+      if (input.trim()) handleSubmit(e as any);
     }
   };
 
+  const handleSuggestion = (text: string) => {
+    setInput(text);
+    const textarea = window.document.querySelector("textarea");
+
+    if (textarea) textarea.focus();
+  };
+
   return (
-    <div className="h-[calc(100vh-200px)] flex flex-col">
-      <div className="w-full flex justify-between items-center mb-4">
-        <Typography variant="h2">How can I help you?</Typography>
+    <div className="t2c-chat-container">
 
-        <Button
-          onClick={handleClearChat}
-          disabled={isLoading}
-          variant="contained"
-          className={`gap-2 shadow text-sm ${settings.mode === 'dark' ? 'text-white' : 'text-black bg-white'}`}
-        >
-          <DeleteSvgIcon />
-          Clear Chat
-        </Button>
-      </div>
-
-      <div className="w-full bg-black/10 shadow-sm rounded-lg border flex flex-col flex-1 overflow-x-auto">
-        <div ref={chatContainerRef} className="flex-1 overflow-y-auto py-4">
-          {allMessages.map((message) => (
-            <ChatMessage
-              key={message.id}
-              message={message}
-              messages={allMessages}
-            />
-          ))}
-          <div ref={messagesEndRef} />
+      {/* Header */}
+      <div className="t2c-chat-header">
+        <div className="t2c-chat-header-left">
+          <div className="t2c-status-dot" />
+          <h1 className="t2c-chat-title">AI Assistant</h1>
+          <span className="t2c-chat-model-badge">Online</span>
         </div>
 
+        {allMessages.length > 0 && (
+          <button
+            onClick={handleClearChat}
+            disabled={isLoading}
+            className="t2c-clear-btn"
+            aria-label="Clear chat"
+          >
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <polyline points="3 6 5 6 21 6" />
+              <path d="M19 6l-1 14H6L5 6" />
+              <path d="M10 11v6M14 11v6M9 6V4h6v2" />
+            </svg>
+            Clear
+          </button>
+        )}
       </div>
-      <div className="mt-6">
-        <form onSubmit={handleSubmit} className="relative">
+
+      {/* Messages Area */}
+      <div className="t2c-messages-area">
+        {allMessages.length === 0 ? (
+          <div className="t2c-empty-state">
+            <div className="t2c-empty-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
+              </svg>
+            </div>
+            <p className="t2c-empty-title">How can I help you today?</p>
+            <p className="t2c-empty-subtitle">
+              I&apos;m trained on your knowledge base and ready to answer questions.
+            </p>
+            <div className="t2c-empty-suggestions">
+              {["What can you help me with?", "Summarize your knowledge", "Get started"].map((s) => (
+                <button key={s} className="t2c-suggestion-chip" onClick={() => handleSuggestion(s)}>
+                  {s}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          allMessages.map((message) => (
+            <ChatMessage key={message.id} message={message} />
+          ))
+        )}
+
+        {isLoading && (
+          <div className="t2c-typing-indicator">
+            <div className="t2c-ai-avatar">AI</div>
+            <div className="t2c-typing-dots">
+              <span /><span /><span />
+            </div>
+          </div>
+        )}
+
+        <div ref={messagesEndRef} />
+      </div>
+
+      {/* Input Area */}
+      <div className="t2c-input-wrapper">
+        <form onSubmit={handleSubmit} className="t2c-input-form">
           <TextareaAutosize
-            className={`w-full bg-black/10 resize-none px-4 py-3 focus-visible:outline-none disabled:opacity-50 rounded-chat border rounded text-${settings.mode === 'dark' ? 'white' : 'black'}`}
-            placeholder="Send a message..."
+            className="t2c-textarea"
+            placeholder="Message AI Assistant..."
             value={input}
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
             rows={1}
-            maxRows={4}
+            maxRows={5}
             disabled={isLoading}
           />
+          <button
+            type="submit"
+            disabled={isLoading || !input.trim()}
+            className="t2c-send-btn"
+            aria-label="Send"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+          </button>
         </form>
+        <p className="t2c-input-hint">Enter to send · Shift+Enter for new line</p>
       </div>
-    </div>
 
+    </div>
   );
 }

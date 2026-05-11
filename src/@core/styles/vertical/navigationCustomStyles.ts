@@ -9,22 +9,24 @@ const navigationCustomStyles = (theme: Theme) => {
     color: 'var(--mui-palette-text-primary)',
     zIndex: 'var(--drawer-z-index) !important',
     [`& .${verticalNavClasses.bgColorContainer}`]: {
-      backgroundColor: 'var(--mui-palette-background-default)'
+      backgroundColor: 'var(--mui-palette-background-default)',
+      borderInlineEnd: '1px solid rgba(20, 184, 166, 0.1)'
     },
     [`& .${verticalNavClasses.header}`]: {
-      paddingBlock: theme.spacing(5),
-      paddingInline: theme.spacing(5.5, 4)
+      paddingBlock: theme.spacing(4.5),
+      paddingInline: theme.spacing(5, 4)
     },
     [`& .${verticalNavClasses.container}`]: {
       transition: 'none',
       borderColor: 'transparent',
       [`& .${verticalNavClasses.toggled}`]: {
-        boxShadow: 'var(--mui-customShadows-lg)'
+        boxShadow: '4px 0 24px rgba(0,0,0,0.15)'
       }
     },
     [`& .${menuClasses.root}`]: {
+      paddingBlockStart: theme.spacing(1),
       paddingBlockEnd: theme.spacing(2),
-      paddingInlineEnd: theme.spacing(4)
+      paddingInlineEnd: theme.spacing(3)
     },
     [`& .${verticalNavClasses.backdrop}`]: {
       backgroundColor: 'var(--backdrop-color)'

@@ -1,5 +1,4 @@
 // MUI Imports
-import { lighten } from '@mui/material/styles'
 import type { Theme } from '@mui/material/styles'
 
 // Type Imports
@@ -23,37 +22,33 @@ const menuItemStyles = (theme: Theme): MenuItemStyles => {
         }
       },
       [`&:not(.${menuClasses.subMenuRoot}) > .${menuClasses.button}.${menuClasses.active}`]: {
-        color: 'var(--mui-palette-primary-contrastText)',
-        background:
-          theme.direction === 'ltr'
-            ? `linear-gradient(270deg, var(--mui-palette-primary-main), ${lighten(
-                theme.palette.primary.main,
-                0.5
-              )} 100%)`
-            : `linear-gradient(270deg, ${lighten(
-                theme.palette.primary.main,
-                0.5
-              )}, var(--mui-palette-primary-main) 100%)`,
+        color: 'var(--mui-palette-primary-main)',
+        background: 'rgba(13, 148, 136, 0.1)',
+        borderInlineStart: '2px solid var(--mui-palette-primary-main)',
+        paddingInlineStart: `calc(${theme.spacing(5.5)} - 2px)`,
         [`& .${menuClasses.icon}`]: {
-          color: 'inherit'
+          color: 'var(--mui-palette-primary-main)'
         }
       }
     },
     button: ({ active }) => ({
-      paddingBlock: theme.spacing(2),
+      paddingBlock: theme.spacing(1.75),
       '&:has(.MuiChip-root)': {
-        paddingBlock: theme.spacing(1.75)
+        paddingBlock: theme.spacing(1.5)
       },
       paddingInlineStart: theme.spacing(5.5),
       paddingInlineEnd: theme.spacing(3.5),
-      borderStartEndRadius: 50,
-      borderEndEndRadius: 50,
+      borderStartEndRadius: 8,
+      borderEndEndRadius: 8,
+      borderInlineStart: '2px solid transparent',
+      transition: 'all 0.15s ease',
       ...(!active && {
         '&:hover, &:focus-visible': {
-          backgroundColor: 'var(--mui-palette-action-hover)'
+          backgroundColor: 'rgba(13, 148, 136, 0.06)',
+          color: 'var(--mui-palette-primary-main)'
         },
         '&[aria-expanded="true"]': {
-          backgroundColor: 'var(--mui-palette-action-selected)'
+          backgroundColor: 'rgba(13, 148, 136, 0.05)'
         }
       })
     }),
